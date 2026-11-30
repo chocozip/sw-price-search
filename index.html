@@ -587,8 +587,13 @@ function readSalesDate(v,historical){
 function buildData(salesRows,historyRows,customerRows){
  customerMap=Object.create(null); detailData=[]; balancesByCode=new Map(); warnings=[];
  const byCode=new Map(),duplicateCodes=new Set();
+ const nameCounts=new Map();
+ for(const r of customerRows){if(codeKey(r[0])&&cleanName(r[1]))nameCounts.set(cleanName(r[1]),(nameCounts.get(cleanName(r[1]))||0)+1);}
  for(const r of customerRows){
-  const code=codeKey(r[0]),name=cleanName(r[1]); if(!code||!name)continue;
+  const code=codeKey(r[0]),standard=cleanName(r[1]); if(!code||!standard)continue;
+  // 확인된 시스아이코리아 외의 복수 코드는 검토가 끝날 때까지 분리.
+  const confirmed=cleanName(r[7])==="확인완료";
+  const name=(nameCounts.get(standard)>1&&!confirmed)?standard+" ("+code+")":standard;
   const info={name,region:cleanName(r[2])||"기타",salesperson:cleanName(r[3])||"기타",priceName:cleanName(r[4])};
   if(byCode.has(code)){duplicateCodes.add(code);continue;}
   byCode.set(code,info);
@@ -602,7 +607,13 @@ function buildData(salesRows,historyRows,customerRows){
   const opening=new Map(),firstDate=new Map();
   for(const r of rows){
    const code=codeKey(r[0]),raw=cleanName(r[1]),tag=cleanName(r[2]).replace(/\s/g,"");
-   if(!code||!raw){if(r.some(v=>String(v??"").trim()))invalid[historical?"past":"current"]++;continue;}
+   // 거래처별 합계 및 전체 집계 행은 코드 검사 전에 제외한다.
+   if(tag!=="[이월]"&&(/^\[.*\]$/.test(tag)||/합계|월계|누계|총계|거래처계/.test(tag)))continue;
+   if(!code||!raw){
+    if(tag==="[이월]")continue;
+    if(r.some(v=>String(v??"").trim()))invalid[historical?"past":"current"]++;
+    continue;
+   }
    let info=byCode.get(code);
    if(!info){unmatched.add(code+" "+raw);const name=raw+" ("+code+")";info={name,region:"기타",salesperson:"기타"};customerMap[name]=info;}
    info=customerMap[info.name]||info;
@@ -1642,7 +1653,7 @@ function showCustomerDaily(name){
  document.getElementById("dailyTable").innerHTML=arr.map(d=>`
   <tr>
    <td>${d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0")}</td>
-   <td class="name">${esc(d.customer)}</td>
+   <td class="name">${esc(d.customer)} · ${esc(d.code)}</td>
    <td class="amount">${money(d.sales)}</td>
    <td>${money(d.collection)}</td>
    <td>${money(d.unpaid)}</td>
@@ -1652,7 +1663,7 @@ function showCustomerDaily(name){
 
  document.getElementById("dailyCards").innerHTML=arr.map(d=>`
   <div class="data-card">
-   <h4>${d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0")}</h4>
+   <h4>${d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0")} · ${esc(d.code)}</h4>
    <div class="card-grid">
     <div class="card-item">
      <span>매출액</span>
