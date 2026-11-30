@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>매출 현황</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SW SALES · 매출 현황</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
@@ -148,14 +148,19 @@ td.name{text-align:left;font-weight:600}
  .summary-value{font-size:15px}
  .data-card{padding:9px}
 }
+
+[hidden]{display:none!important}:root{--accent:#6842dc;--ink:#242238;--muted:#77738c;--surface:#f5f3fa;--border:#e9e5f2}body{background:var(--surface);color:var(--ink);font-family:Arial,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}.header{background:white;color:var(--ink);padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}.header p{color:var(--muted)}.brand-mark{display:grid;place-items:center;background:var(--accent);color:white;width:40px;height:40px;border-radius:13px;font-weight:800;font-size:19px}.header .refresh{margin-left:auto;background:#f2edff;color:var(--accent);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700}.container{max-width:1600px;padding:22px}.panel,.filter-box,.kpi{border:1px solid var(--border);border-radius:17px;box-shadow:0 4px 18px #35235e08}.panel h3{font-size:16px;letter-spacing:-.4px}.btn,.quick-period button.active{background:var(--accent);border-color:var(--accent)}.quick-period button{background:#f5f2fb;border-color:var(--border);color:#625c78;min-height:40px}.quick-period button:hover,.quick-period button:focus-visible{background:#eae2ff;border-color:var(--accent)}.quick-period button.active:hover{background:#5630c6;color:white}.nav button{display:flex;align-items:center;gap:10px;background:transparent;color:#6e6984;font-weight:700}.nav button.active{background:#eee8ff;color:var(--accent)}.nav .nav-icon{font-size:20px;line-height:1.1}.kpis{grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}.kpi{padding:18px;min-width:0}.kpi .value{font-size:clamp(16px,1.65vw,27px);color:var(--ink);letter-spacing:-.6px;overflow-wrap:anywhere}.kpi:first-child{background:linear-gradient(125deg,#6440d7,#845de9);border:0;color:white}.kpi:first-child .value,.kpi:first-child .label{color:white}.kpi:first-child .value{font-size:clamp(22px,2.1vw,34px)}.kpi .label{color:var(--muted)}.kpi .hint{font-size:11px;margin-top:6px;color:var(--muted)}.kpi:first-child .hint{color:#eee5ff}.kpi.orange .value{color:#bd631d}.summary-card{background:#faf8ff;border-color:var(--border)}.summary-value,.amount{color:var(--accent)}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.clickable:hover,.suggestions div:hover{background:#f1ecff}th{background:#f6f3fb;color:#6b657d}th,td{border-color:#eeebf4}.filter-box details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700;padding:8px 0}.filter-box details[open] summary{margin-bottom:7px}.quick-period{margin-bottom:4px}.period-caption{font-size:12px;color:var(--muted);margin:6px 0}.chart-wrap{height:290px}.grid2{gap:14px}.grid2 .panel{margin-bottom:0}.supplier-kpis{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:15px}.supplier-note{font-size:12px;color:var(--muted);line-height:1.6}.supplier-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.supplier-controls .field{flex:1;min-width:130px}.supplier-legend{display:grid;gap:7px;margin-top:10px}.supplier-legend button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;background:#faf8ff;border-radius:8px;padding:9px;color:var(--ink);font-size:12px}.supplier-legend i{width:9px;height:9px;border-radius:50%}.supplier-legend strong{white-space:normal;text-align:right;overflow-wrap:anywhere}.supplier-chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}.supplier-chart-grid .panel{min-width:0}.supplier-chart-grid .chart-wrap{height:260px}.supplier-rank{display:grid;gap:8px}.supplier-rank button{border:1px solid var(--border);background:white;border-radius:11px;padding:11px;text-align:left;width:100%;color:var(--ink)}.rank-line{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}.rank-line strong{overflow-wrap:anywhere}.rank-sub{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:8px}.rank-track{height:6px;background:#eee9f8;border-radius:5px;margin-top:7px;overflow:hidden}.rank-track span{display:block;height:100%;background:var(--accent);border-radius:5px}.supplier-error{color:#b42318;font-size:13px;line-height:1.5}.supplier-error button{margin-top:8px}.supplier-loading{color:var(--muted);padding:20px}.mobile-title{display:none}.nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8b6de7;outline-offset:2px}
+@media(min-width:1100px){.header{margin-left:218px;position:sticky;top:0;z-index:15}.container{margin-left:218px;margin-right:0;max-width:none}.nav{position:fixed;inset:0 auto 0 0;width:218px;background:white;margin:0;padding:94px 13px 20px;display:flex;flex-direction:column;gap:8px;z-index:30;border-right:1px solid var(--border);overflow:auto}.nav:before{content:'SW SALES';position:absolute;top:28px;left:25px;font-size:20px;font-weight:900;letter-spacing:-.8px;color:var(--accent)}.nav button{width:100%;min-height:48px;text-align:left}.filter-grid{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(170px,1.6fr) auto}.nav .nav-icon{width:22px;text-align:center}}
+@media(min-width:701px) and (max-width:1099px){.container{margin-left:80px;padding:15px}.header{margin-left:80px}.nav{position:fixed;inset:0 auto 0 0;width:80px;margin:0;background:#fff;border-right:1px solid var(--border);padding:24px 7px;display:flex;flex-direction:column;gap:10px;z-index:30}.nav button{display:flex;flex-direction:column;justify-content:center;padding:10px 3px;gap:5px;white-space:normal;font-size:11px;min-height:62px}.nav .desktop-title{display:none}.mobile-title{display:inline}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.chart-wrap{height:245px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-chart-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.header{padding:12px 14px;position:static}.header h1{font-size:19px}.header p{font-size:11px}.brand-mark{width:36px;height:36px}.container{padding:10px 10px calc(85px + env(safe-area-inset-bottom))}.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;margin:0;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:white;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;overflow:visible;box-shadow:0 -5px 20px #3022500e}.nav button{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:5px 0;border-radius:10px;font-size:11px;white-space:nowrap}.nav .desktop-title{display:none}.mobile-title{display:inline}.nav .nav-icon{font-size:19px}.filter-box{padding:10px;margin-bottom:10px}.quick-period{gap:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.quick-period .quick-label{display:none}.quick-period button{padding:6px 2px;min-height:41px;font-size:12px}.field input,.field select,.btn{min-height:44px;font-size:14px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.kpi{padding:12px;border-radius:13px}.kpi:first-child{grid-column:1/-1}.kpi:first-child .value{font-size:clamp(23px,6vw,32px)}.kpi .value{font-size:clamp(13px,3.5vw,19px)}.kpi .label{font-size:12px}.kpi .hint{font-size:10px}.panel{padding:12px;border-radius:14px}.panel h3{font-size:15px}.chart-wrap{height:205px}.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.summary-card{padding:8px 6px}.summary-value{font-size:15px}.summary-caption{font-size:10px}.grid2,.supplier-chart-grid{grid-template-columns:1fr;gap:9px}.grid2 .panel{margin-bottom:0}.supplier-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.supplier-chart-grid .chart-wrap{height:220px}.supplier-controls{gap:7px}.supplier-controls .field{min-width:120px}.supplier-legend{grid-template-columns:1fr}.supplier-legend button{min-height:44px}.supplier-rank button{min-height:60px}.card-item strong{font-size:13px}.inline-filters .field{min-width:0}.small-note{font-size:11px}.header .refresh{padding:0 10px;font-size:12px}.section .panel{min-width:0}.supplier-note{font-size:11px}}
+
 </style>
 </head>
 
 <body>
 
 <header class="header">
- <h1>매출 현황</h1>
- <p>매출 · 수금 통합 관리</p>
+ <span class="brand-mark" aria-hidden="true">SW</span><div><h1>매출 현황</h1><p>SALES MANAGEMENT</p></div><button class="refresh" onclick="location.reload()">새로고침</button>
 </header>
 
 <div class="container">
@@ -166,9 +171,9 @@ td.name{text-align:left;font-weight:600}
   <div id="overviewQuickPeriod" class="quick-period">
    <span class="quick-label">조회 기준</span>
    <button type="button" id="quickMonth" onclick="setQuickPeriod('month')">이번달</button>
-   <button type="button" id="quickYear" onclick="setQuickPeriod('year')">올해</button>
+   <button type="button" id="quickLastMonth" onclick="setQuickPeriod('lastMonth')">지난달</button><button type="button" id="quickYear" onclick="setQuickPeriod('year')">올해</button><button type="button" id="quickLastYear" onclick="setQuickPeriod('lastYear')">작년</button>
   </div>
-  <div class="filter-grid">
+  <div id="periodCaption" class="period-caption"></div><details id="filterDetails"><summary>조회 기간 및 거래처 검색</summary><div class="filter-grid">
    <div class="field">
     <label>시작 연도</label>
     <select id="startYear"></select>
@@ -195,29 +200,31 @@ td.name{text-align:left;font-weight:600}
    <div class="field apply-field">
     <button class="btn" style="width:100%" onclick="applyFilters()">조회하기</button>
    </div>
-  </div>
+  </div></details>
  </div>
 
  <div class="nav">
-  <button class="active" data-tab="overview">종합 현황</button>
-  <button data-tab="salesperson">영업사원별 매출</button>
-  <button data-tab="period">기간별 매출</button>
-  <button data-tab="customer">거래처별 매출</button>
+  <button class="active" data-tab="overview"><span class="nav-icon" aria-hidden="true">▦</span><span class="desktop-title">종합 현황</span><span class="mobile-title">종합</span></button>
+  <button data-tab="salesperson"><span class="nav-icon" aria-hidden="true">♙</span><span class="desktop-title">영업사원별 매출</span><span class="mobile-title">영업사원</span></button>
+  <button data-tab="period"><span class="nav-icon" aria-hidden="true">▤</span><span class="desktop-title">기간별 매출</span><span class="mobile-title">기간별</span></button>
+  <button data-tab="customer"><span class="nav-icon" aria-hidden="true">▣</span><span class="desktop-title">거래처별 매출</span><span class="mobile-title">거래처</span></button>
+  <button data-tab="supplier"><span class="nav-icon" aria-hidden="true">◔</span><span class="desktop-title">매입사별 매출</span><span class="mobile-title">매입사</span></button>
  </div>
 
  <div id="loading" class="loading">Google Sheets 데이터를 불러오는 중입니다...</div>
 
  <div id="dashboard" style="display:none">
 
-  <div class="kpis">
+  <div class="kpis" id="salesKpis">
    <div class="kpi">
     <div class="label">총 매출액</div>
-    <div class="value" id="totalSales">0원</div>
+    <div class="value" id="totalSales">0원</div><div class="hint" id="salesKpiHint"></div>
    </div>
    <div class="kpi green">
     <div class="label">총 수금액</div>
     <div class="value" id="totalCollection">0원</div>
    </div>
+   <div class="kpi orange"><div class="label">미수금 잔액</div><div class="value" id="totalUnpaid">0원</div><div class="hint">조회 대상 거래처 기준</div></div><div class="kpi"><div class="label">거래처 수</div><div class="value" id="totalCustomers">0개</div><div class="hint">선택 범위 내 거래 기록</div></div>
   </div>
 
   <!-- 종합 현황 -->
@@ -248,7 +255,7 @@ td.name{text-align:left;font-weight:600}
     <div class="chart-wrap">
      <canvas id="overviewChart"></canvas>
     </div>
-    <div class="small-note">최근 3개 연도의 매출을 비교합니다. 지역을 선택하면 해당 지역의 매출만 표시됩니다.</div>
+    <div class="small-note">조회 종료 연도 기준 최근 3개년의 동일 월 범위를 비교합니다. 여러 연도 선택 시 1월~종료 월 기준입니다.</div>
    </div>
 
    <div class="grid2">
@@ -506,6 +513,18 @@ td.name{text-align:left;font-weight:600}
 
   </section>
 
+
+<section id="supplier" class="section">
+ <div class="panel"><div class="sub-title"><h3>매입사별 매출 현황</h3></div><div class="supplier-controls"><div class="field"><label for="supplierSelect">매입사</label><select id="supplierSelect" onchange="renderSupplier()"><option value="">전체 매입사</option></select></div><div class="field"><label for="supplierUnit">비교 단위</label><select id="supplierUnit" onchange="renderSupplier()"><option value="quarter">분기별</option><option value="month">월별</option><option value="year">연도별</option></select></div></div><p class="supplier-note">상품분류별 판매 실적 · 3M 계열과 아톰 계열 통합 · 거래처 검색 조건은 적용되지 않습니다.</p></div>
+ <div id="supplierStatus" class="supplier-loading" role="status"></div>
+ <div id="supplierContent" hidden>
+ <div class="supplier-kpis"><div class="kpi"><div class="label">선택 매입사 매출액</div><div class="value" id="supplierSales">0원</div><div class="hint" id="supplierChange"></div></div><div class="kpi"><div class="label">환산수량</div><div class="value" id="supplierQty">0</div></div><div class="kpi"><div class="label">전체 매입사 매출 1위</div><div class="value" id="supplierTop">-</div></div></div>
+ <div class="supplier-chart-grid"><div class="panel"><h3>매입사별 매출 비중</h3><div class="chart-wrap"><canvas id="supplierDonut"></canvas></div><div id="supplierLegend" class="supplier-legend"></div><div class="small-note" id="supplierDonutNote"></div></div><div class="panel"><h3>최근 3개년 매출 비교</h3><div id="supplierYears" class="summary-grid"></div><div class="chart-wrap"><canvas id="supplierTrend"></canvas></div><div class="small-note">조회 종료 연도 기준 최근 3개년 · 여러 연도 선택 시 1월~종료 월 비교</div></div></div>
+ <div class="panel"><h3>매입사별 매출 순위</h3><div id="supplierRank" class="supplier-rank"></div><div class="small-note">전체 매입사 기준 · 항목 선택 시 해당 매입사 상세 조회</div></div>
+ <div class="panel"><h3 id="supplierDetailTitle">월별 매출 상세</h3><div class="table-wrap"><table><thead><tr><th>기간</th><th>매출액</th><th>환산수량</th></tr></thead><tbody id="supplierDetailTable"></tbody></table></div><div class="cards" id="supplierDetailCards"></div></div>
+ </div>
+</section>
+
  </div>
 </div>
 
@@ -515,6 +534,7 @@ const SALES_GID="4439395";
 const HISTORY_GID="437286637";
 const CUSTOMER_GID="936271405";
 const HISTORY_END=2025;
+const SUPPLIER_GID="1897383678",SUPPLIER_HISTORY_GID="707051160";
 let detailData=[];
 let balancesByCode=new Map();
 let warnings=[];
@@ -546,8 +566,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
 }[c]));
 
 const COLORS=[
- "#2563eb","#10b981","#f59e0b","#8b5cf6",
- "#ec4899","#14b8a6","#64748b","#f97316","#84cc16"
+ "#6842dc","#aa91ee","#29a9a4","#eeab54",
+ "#df82b0","#5d92cb","#9892b2","#f97316","#84cc16"
 ];
 
 function parseDate(v){
@@ -596,7 +616,7 @@ async function fetchSheet(gid,range){
  const raw=await response.text();
  if(/^\s*</.test(raw))throw new Error("시트 접근 권한 확인: "+gid);
  const rows=parseCSV(raw);
- const expected=gid===CUSTOMER_GID?'거래처코드':'거래처코드';
+ const expected=[SUPPLIER_GID,SUPPLIER_HISTORY_GID].includes(gid)?"상품분류":"거래처코드";
  if(String(rows[0]?.[0]??'').trim()!==expected)throw new Error("시트 헤더 확인: "+gid);
  return rows.slice(1);
 }
@@ -795,7 +815,11 @@ function initializeControls(){
     s.classList.toggle("active",s.id===btn.dataset.tab);
    });
 
-   document.getElementById("overviewQuickPeriod").hidden=btn.dataset.tab!=="overview";
+   document.getElementById("overviewQuickPeriod").hidden=false;
+   document.getElementById("salesKpis").hidden=btn.dataset.tab==="supplier";
+   document.querySelector(".search-field").style.display=btn.dataset.tab==="supplier"?"none":"";
+   if(btn.dataset.tab==="supplier")renderSupplier();
+   window.scrollTo({top:0,behavior:"instant"});
    if(btn.dataset.tab==="overview")renderOverview();
    if(btn.dataset.tab==="salesperson")renderSalesperson();
    if(btn.dataset.tab==="period")renderPeriod();
@@ -836,23 +860,9 @@ function customerAutocomplete(){
 }
 
 /* 종합 현황 빠른 기간 조회 */
-function setQuickPeriod(mode){
- if(!salesData.length)return;
- const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1;
- document.getElementById("startYear").value=year;
- document.getElementById("endYear").value=year;
- document.getElementById("startMonth").value=mode==="month"?month:1;
- document.getElementById("endMonth").value=month;
- applyFilters();
-}
-function updateQuickPeriod(){
- const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1;
- const sameYear=+document.getElementById("startYear").value===year&&+document.getElementById("endYear").value===year;
- const sm=+document.getElementById("startMonth").value,em=+document.getElementById("endMonth").value;
- for(const [id,on] of [["quickMonth",sameYear&&sm===month&&em===month],["quickYear",sameYear&&sm===1&&em===month]]){
-  const el=document.getElementById(id);el.classList.toggle("active",on);el.setAttribute("aria-pressed",String(on));
- }
-}
+function quickBounds(mode){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1; if(mode==="lastMonth"){const d=new Date(y,m-2,1);return [d.getFullYear(),d.getMonth()+1,d.getFullYear(),d.getMonth()+1];}if(mode==="lastYear")return [y-1,1,y-1,12];return [y,mode==="month"?m:1,y,m];}
+function setQuickPeriod(mode){if(!salesData.length)return;["startYear","startMonth","endYear","endMonth"].forEach((id,i)=>document.getElementById(id).value=quickBounds(mode)[i]);applyFilters();}
+function updateQuickPeriod(){const vals=["startYear","startMonth","endYear","endMonth"].map(id=>+document.getElementById(id).value);for(const [id,mode] of [["quickMonth","month"],["quickLastMonth","lastMonth"],["quickYear","year"],["quickLastYear","lastYear"]]){const el=document.getElementById(id),on=quickBounds(mode).every((v,i)=>v===vals[i]);el.classList.toggle("active",on);el.setAttribute("aria-pressed",String(on));}document.getElementById("periodCaption").textContent=`${vals[0]}년 ${vals[1]}월 ~ ${vals[2]}년 ${vals[3]}월`;}
 /* 공통 기간 필터 */
 function applyFilters(){
  const sy=+document.getElementById("startYear").value;
@@ -882,7 +892,7 @@ function applyFilters(){
  document.getElementById("dailyTable").innerHTML="";
  document.getElementById("dailyCards").innerHTML="";
  const tab=document.querySelector(".nav button.active")?.dataset.tab||"overview";
- ({overview:renderOverview,customer:renderCustomerTab,salesperson:renderSalesperson,period:renderPeriod}[tab]||renderOverview)();
+ ({overview:renderOverview,customer:renderCustomerTab,salesperson:renderSalesperson,period:renderPeriod,supplier:renderSupplier}[tab]||renderOverview)();
 }
 
 /* 현재 선택된 탭과 탭 내부 필터에 맞춰 상단 KPI 계산 */
@@ -943,6 +953,9 @@ function updateKpis(){
  const kpiData=getKpiDataForActiveTab();
  document.getElementById("totalSales").textContent=money(sum(kpiData,"sales"));
  document.getElementById("totalCollection").textContent=money(sum(kpiData,"collection"));
+ document.getElementById("totalUnpaid").textContent=money(Object.values(latestUnpaidByCustomer(kpiData)).reduce((a,b)=>a+b,0));
+ document.getElementById("totalCustomers").textContent=new Set(kpiData.map(d=>d.customer)).size.toLocaleString("ko-KR")+"개";
+ document.getElementById("salesKpiHint").textContent="선택 조회 조건 기준";
 }
 
 function aggregateBy(arr,key){
@@ -972,7 +985,8 @@ function aggregateBy(arr,key){
 /* 거래처별 최신 미수금 */
 function latestUnpaidByCustomer(arr){
  const names=new Set(arr.map(d=>d.customer));
- const end=new Date(+document.getElementById("endYear").value,+document.getElementById("endMonth").value,0);
+ const tab=document.querySelector(".nav button.active")?.dataset.tab;const y=tab==="salesperson"?+document.getElementById("salespersonYear").value:tab==="period"?+document.getElementById("periodYear").value:0;
+ const end=y?new Date(y,getYearMonthLimit(y),0):new Date(+document.getElementById("endYear").value,+document.getElementById("endMonth").value,0);
  const map=Object.create(null);
  for(const records of balancesByCode.values()){
   if(!records.length||!names.has(records[0].customer))continue;
@@ -1123,11 +1137,10 @@ function renderOverview(){
  const now=new Date();
  const currentMonth=now.getMonth()+1;
 
- const startMonth=+document.getElementById("startMonth").value;
+ const startMonth=document.getElementById("startYear").value===document.getElementById("endYear").value?+document.getElementById("startMonth").value:1;
  const endMonth=+document.getElementById("endMonth").value;
 
- const allYears=[...new Set(salesData.map(d=>d.year))].sort((a,b)=>a-b);
- const years=allYears.slice(-3);
+ const years=getLastThreeYears(+document.getElementById("endYear").value);
 
  const overviewData=filterByCustomerAndRegion(salesData,region);
 
@@ -1173,8 +1186,8 @@ function renderOverview(){
   datasets=[{
    label:"연도별 매출액",
    data:yearTotals,
-   borderColor:"#2563eb",
-   backgroundColor:"#2563eb",
+   borderColor:"#6842dc",
+   backgroundColor:"#6842dc",
    fill:false,
    tension:.3
   }];
@@ -1230,7 +1243,7 @@ function renderOverview(){
    datasets:[{
     label:"매출액",
     data:top.map(x=>x.sales),
-    backgroundColor:"#3b82f6"
+    backgroundColor:"#805ce4"
    }]
   },
   options:{
@@ -1539,8 +1552,8 @@ function renderPeriod(){
   chartDatasets=[{
    label:"연도별 매출액",
    data:yearlySales,
-   borderColor:"#2563eb",
-   backgroundColor:"#2563eb",
+   borderColor:"#6842dc",
+   backgroundColor:"#6842dc",
    fill:false,
    tension:.3
   }];
@@ -1747,7 +1760,24 @@ window.addEventListener("resize",()=>{
  });
 });
 
+
+let supplierMonths=null,supplierPromise=null;
+const supplierPalette=["#6842dc","#a68bed","#23a9a7","#e9a44f","#6899d5","#d782b4","#8c88a9"];
+function supplierName(v){const n=String(v??"").trim();if(/^3m/i.test(n))return "3M";if(["아톰","아톰_펜탈","아톰_스매쉬","아톰스메쉬","아톰스매쉬"].includes(n.replace(/\s/g,"")))return "아톰";return n;}
+function aggregateSupplierRows(history,current){const groups=new Map();let rejected=0;for(const [rows,past] of [[history,true],[current,false]])for(const r of rows){const raw=String(r[0]??"").trim(),tag=String(r[1]??"").replace(/[,\s]/g,"");if(!raw||/^\[.*\]$/.test(raw)||/^\[.*\]$/.test(tag)||/^(총계|합계|월계|누계)$/.test(tag))continue;// validate both historical and current daily dates independently
+const m=tag.match(/^(\d{4})(\d{2})(\d{2})$/);if(!m){rejected++;continue;}const y=+m[1],mo=+m[2],day=+m[3],dt=new Date(y,mo-1,day);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==day||(past?(y<2013||y>HISTORY_END):y<=HISTORY_END)){rejected++;continue;}const name=supplierName(raw),key=JSON.stringify([name,y,mo]);if(!groups.has(key))groups.set(key,{name,year:y,month:mo,sales:0,qty:0});const g=groups.get(key);g.sales+=parseAmount(r[3]);g.qty+=parseAmount(r[2]);}return {rows:[...groups.values()],rejected};}
+async function loadSupplier(){if(supplierMonths)return supplierMonths;if(supplierPromise)return supplierPromise;supplierPromise=Promise.all([fetchSheet(SUPPLIER_HISTORY_GID,"A:D"),fetchSheet(SUPPLIER_GID,"A:D")]).then(([h,c])=>{const result=aggregateSupplierRows(h,c);supplierMonths=result;const sel=document.getElementById("supplierSelect");const names=[...new Set(result.rows.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,"ko"));sel.replaceChildren(new Option("전체 매입사",""),...names.map(n=>new Option(n,n)));return result;}).finally(()=>{supplierPromise=null;});return supplierPromise;}
+function selectSupplier(n){document.getElementById("supplierSelect").value=n;renderSupplier();}
+function supplierRange(){return ["startYear","startMonth","endYear","endMonth"].map(id=>+document.getElementById(id).value);}
+async function renderSupplier(){const status=document.getElementById("supplierStatus"),content=document.getElementById("supplierContent");if(!supplierMonths){status.hidden=false;status.className="supplier-loading";status.textContent="매입사별 데이터를 불러오는 중입니다…";try{await loadSupplier();}catch(e){status.className="supplier-error";status.textContent="매입사 데이터 호출 실패: "+e.message;const b=document.createElement("button");b.className="btn";b.textContent="다시 시도";b.onclick=renderSupplier;status.append(document.createElement("br"),b);return;}}if(!document.getElementById("supplier").classList.contains("active"))return;const {rows,rejected}=supplierMonths;status.hidden=!rejected;status.textContent=rejected?`매입사 날짜/연도 형식 확인 필요: ${rejected}행`:"";content.hidden=false;const [sy,sm,ey,em]=supplierRange(),start=sy*12+sm,end=ey*12+em;const selected=document.getElementById("supplierSelect").value,unit=document.getElementById("supplierUnit").value;const key=r=>r.year*12+r.month;const all=rows.filter(r=>key(r)>=start&&key(r)<=end),chosen=all.filter(r=>!selected||r.name===selected),prev=rows.filter(r=>key(r)>=start-12&&key(r)<=end-12&&(!selected||r.name===selected));const total=sum(chosen,"sales"),qty=sum(chosen,"qty"),previous=sum(prev,"sales"),info=changeInfo(total,prev.length?previous:null);const ranks=new Map();for(const r of all){if(!ranks.has(r.name))ranks.set(r.name,{name:r.name,sales:0,qty:0});const g=ranks.get(r.name);g.sales+=r.sales;g.qty+=r.qty;}const rank=[...ranks.values()].sort((a,b)=>b.sales-a.sales),allTotal=sum(rank,"sales");document.getElementById("supplierSales").textContent=money(total);document.getElementById("supplierQty").textContent=qty.toLocaleString("ko-KR");document.getElementById("supplierTop").textContent=rank[0]?.name||"-";document.getElementById("supplierChange").textContent="전년 동기 대비 "+info.rate;
+const positive=rank.filter(r=>r.sales>0),posTotal=sum(positive,"sales"),top=positive.slice(0,5),rest=positive.slice(5);if(rest.length)top.push({name:"그 외 매입사",sales:sum(rest,"sales"),group:true});// Existing chart helper owns plugins, draw center with Chart plugin registered once below.
+supplierCenterTotal=posTotal;setChart("supplierDonut",{type:"doughnut",data:{labels:top.map(r=>r.name),datasets:[{data:top.map(r=>r.sales),backgroundColor:supplierPalette,borderWidth:3,borderColor:"#fff",hoverOffset:4}]},options:{cutout:"70%",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${money(c.parsed)} (${posTotal?(c.parsed/posTotal*100).toFixed(1):0}%)`}}},onClick:(e,els)=>{if(els.length&&!top[els[0].index].group)selectSupplier(top[els[0].index].name);}}});document.getElementById("supplierDonutNote").textContent=rank.some(r=>r.sales<0)?"음수 순매출 매입사는 도넛에서 제외하고 순위·총액에 반영합니다.":"상위 5개 + 그 외 · 전체 매입사 기준";const legend=document.getElementById("supplierLegend");legend.replaceChildren(...top.map((r,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<i style="background:${supplierPalette[i]}"></i><span>${esc(r.name)}</span><strong>${money(r.sales)} · ${(r.sales/posTotal*100).toFixed(1)}%</strong>`;if(!r.group)b.onclick=()=>selectSupplier(r.name);else b.disabled=true;return b;}));
+const years=[ey-2,ey-1,ey],single=sy===ey,lo=single?sm:1,hi=em,comparison=rows.filter(r=>(!selected||r.name===selected)&&r.month>=lo&&r.month<=hi),yearTotals=years.map(y=>sum(comparison.filter(r=>r.year===y),"sales"));document.getElementById("supplierYears").innerHTML=years.map((y,i)=>{const c=changeInfo(yearTotals[i],i?yearTotals[i-1]:null);return `<div class="summary-card"><div class="summary-year">${y}년</div><div class="summary-value">${compact(yearTotals[i])}원</div><div class="summary-change ${c.className}">${c.rate}</div></div>`;}).join("");let labels,datasets;if(unit==="year"){labels=years.map(y=>y+"년");datasets=[{label:"매출액",data:yearTotals,backgroundColor:"#6842dc",borderRadius:5}];}else{const periods=unit==="month"?Array.from({length:hi-lo+1},(_,i)=>lo+i):Array.from({length:Math.ceil(hi/3)-Math.ceil(lo/3)+1},(_,i)=>Math.ceil(lo/3)+i);labels=periods.map(m=>m+(unit==="month"?"월":"분기"));datasets=years.map((y,i)=>({label:y+"년",data:periods.map(p=>sum(comparison.filter(r=>r.year===y&&(unit==="month"?r.month:Math.ceil(r.month/3))===p),"sales")),backgroundColor:["#ded6f8","#ab92ed","#6842dc"][i],borderRadius:4}));}setChart("supplierTrend",{type:"bar",data:{labels,datasets},options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}}}});
+const rankEl=document.getElementById("supplierRank");rankEl.replaceChildren(...rank.map((r,i)=>{const b=document.createElement("button");b.type="button";const pct=allTotal?r.sales/allTotal*100:0;const priorRows=rows.filter(x=>key(x)>=start-12&&key(x)<=end-12&&x.name===r.name);const delta=changeInfo(r.sales,priorRows.length?sum(priorRows,"sales"):null);b.innerHTML=`<div class="rank-line"><span>${i+1}. <strong>${esc(r.name)}</strong></span><strong>${money(r.sales)}</strong></div><div class="rank-sub"><span>환산 ${r.qty.toLocaleString("ko-KR")} · ${pct.toFixed(1)}%</span><span class="summary-change ${delta.className}">${delta.rate}</span></div><div class="rank-track"><span style="width:${Math.max(0,Math.min(100,rank[0]?.sales>0?r.sales/rank[0].sales*100:0))}%"></span></div>`;b.onclick=()=>selectSupplier(r.name);return b;}));if(!rank.length)rankEl.textContent="조회 기간의 매출자료가 없습니다.";const detail=new Map();for(const r of chosen){const k=`${r.year}-${String(r.month).padStart(2,"0")}`;if(!detail.has(k))detail.set(k,{sales:0,qty:0});detail.get(k).sales+=r.sales;detail.get(k).qty+=r.qty;}const ds=[...detail].sort((a,b)=>b[0].localeCompare(a[0]));document.getElementById("supplierDetailTitle").textContent=(selected||"전체 매입사")+" 월별 매출 상세";document.getElementById("supplierDetailTable").innerHTML=ds.map(([k,r])=>`<tr><td>${k}</td><td class="amount">${money(r.sales)}</td><td>${r.qty.toLocaleString("ko-KR")}</td></tr>`).join("");document.getElementById("supplierDetailCards").innerHTML=ds.map(([k,r])=>`<div class="data-card"><h4>${k}</h4><div class="card-grid"><div class="card-item"><span>매출액</span><strong>${money(r.sales)}</strong></div><div class="card-item"><span>환산수량</span><strong>${r.qty.toLocaleString("ko-KR")}</strong></div></div></div>`).join("");}
+let supplierCenterTotal=0;if(typeof Chart!=="undefined")Chart.register({id:"supplierCenterLabel",afterDraw(chart){if(chart.canvas.id!=="supplierDonut"||!chart.chartArea)return;const {left,right,top,bottom}=chart.chartArea,ctx=chart.ctx;ctx.save();ctx.textAlign="center";ctx.fillStyle="#77738c";ctx.font="12px Arial";ctx.fillText("양수 매출 합계",(left+right)/2,(top+bottom)/2-8);ctx.fillStyle="#242238";ctx.font="bold 18px Arial";ctx.fillText(compact(supplierCenterTotal)+"원",(left+right)/2,(top+bottom)/2+15);ctx.restore();}});
+
 /* 시작 */
+if(typeof Chart!=="undefined"){Chart.defaults.font.family='Arial, "Malgun Gothic", sans-serif';Chart.defaults.color="#77738c";}
 loadData();
 </script>
 
