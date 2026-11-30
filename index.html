@@ -475,7 +475,7 @@ td.name{text-align:left;font-weight:600}
    </div>
 
    <div class="panel">
-    <h3 id="dailyTitle">거래처 일별 매출현황</h3>
+    <h3 id="dailyTitle">거래처 상세 매출현황</h3>
     <div class="table-wrap">
      <table>
       <thead>
@@ -501,7 +501,12 @@ td.name{text-align:left;font-weight:600}
 <script>
 const SHEET_ID="19WlE1Iou4tsuqdb5qACWUheZeX3-F1ccNKs4_IucepQ";
 const SALES_GID="4439395";
-const CUSTOMER_GID="1695021966";
+const HISTORY_GID="437286637";
+const CUSTOMER_GID="936271405";
+const HISTORY_END=2025;
+let detailData=[];
+let balancesByCode=new Map();
+let warnings=[];
 
 let salesData=[];
 let customerMap={};
@@ -556,87 +561,93 @@ function parseAmount(v){
  return Number(String(v??"").replace(/[₩,\s]/g,""))||0;
 }
 
-/* Google Sheets 데이터 가져오기 */
-async function fetchSheet(gid){
- const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${gid}`;
- const response=await fetch(url);
-
- if(!response.ok){
-  throw new Error("Google Sheets 데이터를 가져오지 못했습니다.");
- }
-
+/* 각 시트의 필요한 열만 호출. 새로고침마다 최신 거래처 정보 사용. */
+async function fetchSheet(gid,range){
+ const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${gid}&range=${encodeURIComponent(range)}&headers=1`;
+ const response=await fetch(url,{cache:"no-store"});
+ if(!response.ok)throw new Error("시트 호출 실패: "+gid);
  const raw=await response.text();
  const json=JSON.parse(raw.substring(raw.indexOf("{"),raw.lastIndexOf("}")+1));
-
+ if(json.status==="error"||!json.table)throw new Error("시트 접근 권한 또는 데이터 형식 확인: "+gid);
  return json.table.rows.map(row=>(row.c||[]).map(cell=>cell?.f??cell?.v??""));
 }
-
+const codeKey=v=>{const t=String(v??"").trim();return /^\d{1,4}$/.test(t)?t.padStart(3,"0"):"";};
+const cleanName=v=>String(v??"").trim();
+function readSalesDate(v,historical){
+ const t=String(v??"").replace(/[,\s]/g,"");
+ if(historical){
+  if(!/^\d{6}$/.test(t))return null;
+  const y=+t.slice(0,4),m=+t.slice(4,6);
+  return y>=2013&&y<=HISTORY_END&&m>=1&&m<=12?new Date(y,m,0):null;
+ }
+ if(!/^\d{8}$/.test(t))return null;
+ const y=+t.slice(0,4),m=+t.slice(4,6),d=+t.slice(6,8),date=new Date(y,m-1,d);
+ return y>HISTORY_END&&date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d?date:null;
+}
+function buildData(salesRows,historyRows,customerRows){
+ customerMap=Object.create(null); detailData=[]; balancesByCode=new Map(); warnings=[];
+ const byCode=new Map(),duplicateCodes=new Set();
+ for(const r of customerRows){
+  const code=codeKey(r[0]),name=cleanName(r[1]); if(!code||!name)continue;
+  const info={name,region:cleanName(r[2])||"기타",salesperson:cleanName(r[3])||"기타",priceName:cleanName(r[4])};
+  if(byCode.has(code)){duplicateCodes.add(code);continue;}
+  byCode.set(code,info);
+  // 동일한 표준명은 통합 표시. 상충하는 담당 정보는 첫 코드 기준으로 표시하고 경고.
+  if(customerMap[name]&&(customerMap[name].region!==info.region||customerMap[name].salesperson!==info.salesperson))warnings.push("거래처 분류 불일치: "+name);
+  else customerMap[name]=info;
+ }
+ if(duplicateCodes.size)throw new Error("거래처매칭 탭에 중복 코드가 있습니다: "+[...duplicateCodes].join(", "));
+ const unmatched=new Set(),invalid={past:0,current:0};
+ function ingest(rows,historical){
+  const opening=new Map(),firstDate=new Map();
+  for(const r of rows){
+   const code=codeKey(r[0]),raw=cleanName(r[1]),tag=cleanName(r[2]).replace(/\s/g,"");
+   if(!code||!raw){if(r.some(v=>String(v??"").trim()))invalid[historical?"past":"current"]++;continue;}
+   let info=byCode.get(code);
+   if(!info){unmatched.add(code+" "+raw);const name=raw+" ("+code+")";info={name,region:"기타",salesperson:"기타"};customerMap[name]=info;}
+   info=customerMap[info.name]||info;
+   const common={code,customer:info.name,region:info.region,salesperson:info.salesperson,historical};
+   if(tag==="[이월]"){opening.set(code,{...common,unpaid:parseAmount(r[5])});continue;}
+   if(/^\[.*\]$/.test(tag)||/합계|월계|누계|총계/.test(tag))continue;
+   const date=readSalesDate(r[2],historical);if(!date){invalid[historical?"past":"current"]++;continue;}
+   if(!firstDate.has(code)||date<firstDate.get(code))firstDate.set(code,date);
+   const d={...common,date,month:dateKey(date),year:date.getFullYear(),sales:parseAmount(r[3]),collection:parseAmount(r[4]),unpaid:parseAmount(r[5]),order:detailData.length};
+   detailData.push(d);
+   if(!balancesByCode.has(code))balancesByCode.set(code,[]);
+   balancesByCode.get(code).push(d);
+  }
+  for(const [code,o] of opening){
+   // 이월은 합계에서 제외. 현재 자료의 시작 직전 잔액, 과거 자료는 최초 기록 직전 잔액.
+   const first=firstDate.get(code);const date=historical?(first?new Date(first.getFullYear(),first.getMonth(),0):null):new Date(HISTORY_END,11,31);
+   if(!date)continue;
+   if(!balancesByCode.has(code))balancesByCode.set(code,[]);
+   balancesByCode.get(code).push({...o,date,order:historical?-2:Number.MAX_SAFE_INTEGER});
+  }
+ }
+ ingest(historyRows,true);ingest(salesRows,false);
+ for(const a of balancesByCode.values())a.sort((a,b)=>a.date-b.date||a.order-b.order);
+ // 그래프와 집계는 거래처·월 단위로 압축, 상세 화면은 원본 일별 자료 사용.
+ const months=new Map();
+ for(const d of detailData){const key=JSON.stringify([d.customer,d.month]);let m=months.get(key);if(!m){m={...d,date:new Date(d.year,d.date.getMonth()+1,0),sales:0,collection:0};months.set(key,m);}m.sales+=d.sales;m.collection+=d.collection;}
+ salesData=[...months.values()];
+ customerList=Object.keys(customerMap).sort((a,b)=>a.localeCompare(b,"ko"));
+ if(unmatched.size)warnings.push("미등록 거래처코드 "+unmatched.size+"건 (기타 분류)");
+ if(invalid.past||invalid.current)warnings.push(`형식/연도 불일치 제외: 과거 ${invalid.past}행, 현재 ${invalid.current}행`);
+}
 async function loadData(){
  try{
-  const [salesRows,customerRows]=await Promise.all([
-   fetchSheet(SALES_GID),
-   fetchSheet(CUSTOMER_GID)
-  ]);
-
-  customerMap={};
-
-  customerRows.forEach(r=>{
-   const name=String(r[0]??"").trim();
-   if(!name||name==="거래처")return;
-
-   customerMap[name]={
-    name,
-    region:String(r[1]??"").trim()||"미분류",
-    salesperson:String(r[2]??"").trim()||"기타"
-   };
-  });
-
-  customerList=Object.keys(customerMap).sort((a,b)=>a.localeCompare(b,"ko"));
-
-  salesData=[];
-
-  salesRows.forEach(r=>{
-   const name=String(r[0]??"").trim();
-   const date=parseDate(r[1]);
-
-   if(!name||!date||isNaN(date))return;
-
-   const info=customerMap[name]||{
-    name,
-    region:"미분류",
-    salesperson:"기타"
-   };
-
-   salesData.push({
-    customer:name,
-    date,
-    month:dateKey(date),
-    year:date.getFullYear(),
-    sales:parseAmount(r[2]),
-    collection:parseAmount(r[3]),
-    unpaid:parseAmount(r[4]),
-    region:info.region,
-    salesperson:info.salesperson
-   });
-  });
-
-  if(!salesData.length){
-   throw new Error("유효한 매출 데이터가 없습니다. 시트 공개 권한과 열 순서를 확인해 주세요.");
-  }
-
+  const [salesRows,historyRows,customerRows]=await Promise.all([fetchSheet(SALES_GID,"A:F"),fetchSheet(HISTORY_GID,"A:F"),fetchSheet(CUSTOMER_GID,"A:I")]);
+  buildData(salesRows,historyRows,customerRows);
+  if(!salesData.length)throw new Error("유효한 매출 데이터가 없습니다.");
   initializeControls();
-
   document.getElementById("loading").style.display="none";
   document.getElementById("dashboard").style.display="block";
-
+  if(warnings.length){const box=document.getElementById("errorBox");box.style.display="block";box.textContent=warnings.join(" / ");}
   applyFilters();
-
  }catch(e){
   document.getElementById("loading").textContent="데이터를 불러오지 못했습니다.";
-
-  const box=document.getElementById("errorBox");
-  box.style.display="block";
-  box.textContent=e.message+" (시트 공유 설정: 링크가 있는 사용자에게 보기 권한이 필요합니다.)";
+  const box=document.getElementById("errorBox");box.style.display="block";
+  box.textContent=e.message+" (시트 접근 권한 및 열 순서를 확인해 주세요.)";
  }
 }
 
@@ -706,6 +717,9 @@ function initializeControls(){
   el.value=i===0?1:currentMonth;
  });
 
+ const personEl=document.getElementById("salespersonSelect");
+ const people=[...new Set(["조재호","윤선환",...Object.values(customerMap).map(c=>c.salesperson)])];
+ personEl.replaceChildren(...people.map(p=>new Option(p,p)));
  const regions=[...new Set(Object.values(customerMap).map(c=>c.region))]
   .sort((a,b)=>a.localeCompare(b,"ko"));
 
@@ -801,11 +815,12 @@ function applyFilters(){
   return k>=start&&k<=end&&(!selectedCustomer||d.customer===selectedCustomer);
  });
 
- updateKpis();
- renderOverview();
- renderCustomerTab();
- renderSalesperson();
- renderPeriod();
+ closeRegionDetail();
+ document.getElementById("dailyTitle").textContent="거래처 상세 매출현황";
+ document.getElementById("dailyTable").innerHTML="";
+ document.getElementById("dailyCards").innerHTML="";
+ const tab=document.querySelector(".nav button.active")?.dataset.tab||"overview";
+ ({overview:renderOverview,customer:renderCustomerTab,salesperson:renderSalesperson,period:renderPeriod}[tab]||renderOverview)();
 }
 
 /* 현재 선택된 탭과 탭 내부 필터에 맞춰 상단 KPI 계산 */
@@ -869,7 +884,7 @@ function updateKpis(){
 }
 
 function aggregateBy(arr,key){
- const out={};
+ const out=Object.create(null);
 
  arr.forEach(d=>{
   const k=d[key];
@@ -894,33 +909,28 @@ function aggregateBy(arr,key){
 
 /* 거래처별 최신 미수금 */
 function latestUnpaidByCustomer(arr){
- const map={};
-
- arr.forEach(d=>{
-  if(!map[d.customer]||d.date>map[d.customer].date){
-   map[d.customer]=d;
-  }
- });
-
+ const names=new Set(arr.map(d=>d.customer));
+ const end=new Date(+document.getElementById("endYear").value,+document.getElementById("endMonth").value,0);
+ const map=Object.create(null);
+ for(const records of balancesByCode.values()){
+  if(!records.length||!names.has(records[0].customer))continue;
+  let lo=0,hi=records.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(records[mid].date<=end)lo=mid+1;else hi=mid;}
+  if(lo){const r=records[lo-1];map[r.customer]=(map[r.customer]||0)+r.unpaid;}
+ }
  return map;
 }
-
 function customerSummary(arr){
  const groups=aggregateBy(arr,"customer");
  const latest=latestUnpaidByCustomer(arr);
-
  return Object.values(groups).map(g=>({
-  customer:g.key,
-  sales:g.sales,
-  collection:g.collection,
-  unpaid:latest[g.key]?.unpaid||0,
-  region:customerMap[g.key]?.region||"미분류",
-  salesperson:customerMap[g.key]?.salesperson||"기타"
+  customer:g.key,sales:g.sales,collection:g.collection,unpaid:latest[g.key]||0,
+  region:customerMap[g.key]?.region||"기타",salesperson:customerMap[g.key]?.salesperson||"기타"
  }));
 }
 
 function groupRegion(arr){
- const groups={};
+ const groups=Object.create(null);
  const cust=customerSummary(arr);
 
  cust.forEach(c=>{
@@ -947,11 +957,11 @@ function groupRegion(arr){
 
 /* 그래프 공통 설정: 숫자 라벨은 PC/모바일 모두 숨김 */
 function setChart(id,config){
- if(charts[id])charts[id].destroy();
 
  const canvas=document.getElementById(id);
  const opts=config.options||{};
 
+ opts.animation=false;
  opts.responsive=true;
  opts.maintainAspectRatio=false;
  opts.plugins=opts.plugins||{};
@@ -1000,6 +1010,13 @@ function setChart(id,config){
   };
  }
 
+ if(charts[id]&&charts[id].config.type===config.type){
+  charts[id].data=config.data;
+  charts[id].options=opts;
+  charts[id].update("none");
+  return;
+ }
+ if(charts[id])charts[id].destroy();
  charts[id]=new Chart(canvas,{
   ...config,
   options:opts,
@@ -1165,7 +1182,7 @@ function renderOverview(){
 /* 지역별 상세 표 */
 function renderRegionTable(regions){
  const row=r=>`
-  <tr class="clickable" onclick="openRegion('${esc(r.region)}')">
+  <tr class="clickable" data-region="${esc(r.region)}" onclick="openRegion(this.dataset.region)">
    <td class="name">${esc(r.region)}</td>
    <td class="amount">${money(r.sales)}</td>
    <td>${money(r.collection)}</td>
@@ -1179,7 +1196,7 @@ function renderRegionTable(regions){
   '<tr><td colspan="5" class="empty">데이터가 없습니다.</td></tr>';
 
  document.getElementById("regionCards").innerHTML=regions.map(r=>`
-  <div class="data-card clickable" onclick="openRegion('${esc(r.region)}')">
+  <div class="data-card clickable" data-region="${esc(r.region)}" onclick="openRegion(this.dataset.region)">
    <h4>${esc(r.region)} · ${r.customers.size}곳</h4>
    <div class="card-grid">
     <div class="card-item">
@@ -1278,7 +1295,7 @@ function renderSalesperson(){
  );
 
  const datasets=years.map((y,i)=>{
-  const arr=base.filter(d=>d.year===y);
+  const arr=base.filter(d=>d.year===y&&d.date.getMonth()+1<=monthLimit);
 
   return {
    label:y+"년",
@@ -1439,7 +1456,7 @@ function renderPeriod(){
    label:y+"년",
    data:labels.map((_,idx)=>{
     const part=base.filter(d=>
-     d.year===y&&Math.floor(d.date.getMonth()/3)===idx
+     d.year===y&&d.date.getMonth()+1<=monthLimit&&Math.floor(d.date.getMonth()/3)===idx
     );
     return sum(part,"sales");
    }),
@@ -1492,7 +1509,7 @@ function renderPeriod(){
 
   for(let i=0;i<count;i++){
    compareParts.push(base.filter(d=>
-    d.year===year&&Math.floor(d.date.getMonth()/3)===i
+    d.year===year&&d.date.getMonth()+1<=monthLimit&&Math.floor(d.date.getMonth()/3)===i
    ));
   }
 
@@ -1560,6 +1577,9 @@ function renderPeriod(){
 /* 거래처별 매출 */
 function renderCustomerTab(){
  if(!salesData.length)return;
+ document.getElementById("dailyTitle").textContent="거래처 상세 매출현황";
+ document.getElementById("dailyTable").innerHTML="";
+ document.getElementById("dailyCards").innerHTML="";
 
  const q=(document.getElementById("customerTabSearch")?.value||"")
   .trim().toLowerCase();
@@ -1574,7 +1594,7 @@ function renderCustomerTab(){
   .sort((a,b)=>b.sales-a.sales);
 
  document.getElementById("customerTable").innerHTML=list.map(c=>`
-  <tr class="clickable" onclick="showCustomerDaily('${esc(c.customer)}')">
+  <tr class="clickable" data-customer="${esc(c.customer)}" onclick="showCustomerDaily(this.dataset.customer)">
    <td class="name">${esc(c.customer)}</td>
    <td>${esc(c.region)}</td>
    <td class="amount">${money(c.sales)}</td>
@@ -1585,7 +1605,7 @@ function renderCustomerTab(){
  '<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>';
 
  document.getElementById("customerCards").innerHTML=list.map(c=>`
-  <div class="data-card clickable" onclick="showCustomerDaily('${esc(c.customer)}')">
+  <div class="data-card clickable" data-customer="${esc(c.customer)}" onclick="showCustomerDaily(this.dataset.customer)">
    <h4>${esc(c.customer)} · ${esc(c.region)}</h4>
    <div class="card-grid">
     <div class="card-item">
@@ -1611,15 +1631,17 @@ function renderCustomerTab(){
 function showCustomerDaily(name){
  const region=document.getElementById("customerRegion").value;
 
- const arr=filteredData
-  .filter(d=>d.customer===name&&(!region||d.region===region))
+ const start=+document.getElementById("startYear").value*12 + +document.getElementById("startMonth").value;
+ const end=+document.getElementById("endYear").value*12 + +document.getElementById("endMonth").value;
+ const arr=detailData
+  .filter(d=>{const k=d.year*12+d.date.getMonth()+1;return k>=start&&k<=end&&d.customer===name&&(!region||d.region===region)&&(!selectedCustomer||d.customer===selectedCustomer);})
   .sort((a,b)=>a.date-b.date);
 
- document.getElementById("dailyTitle").textContent=name+" 일별 매출현황";
+ document.getElementById("dailyTitle").textContent=name+" 매출 상세 (과거 월별 / 현재 일별)";
 
  document.getElementById("dailyTable").innerHTML=arr.map(d=>`
   <tr>
-   <td>${d.date.getFullYear()}-${String(d.date.getMonth()+1).padStart(2,"0")}-${String(d.date.getDate()).padStart(2,"0")}</td>
+   <td>${d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0")}</td>
    <td class="name">${esc(d.customer)}</td>
    <td class="amount">${money(d.sales)}</td>
    <td>${money(d.collection)}</td>
@@ -1630,7 +1652,7 @@ function showCustomerDaily(name){
 
  document.getElementById("dailyCards").innerHTML=arr.map(d=>`
   <div class="data-card">
-   <h4>${d.date.getFullYear()}-${String(d.date.getMonth()+1).padStart(2,"0")}-${String(d.date.getDate()).padStart(2,"0")}</h4>
+   <h4>${d.historical?d.month+" (월계)":d.month+"-"+String(d.date.getDate()).padStart(2,"0")}</h4>
    <div class="card-grid">
     <div class="card-item">
      <span>매출액</span>
