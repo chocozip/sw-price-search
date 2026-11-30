@@ -27,6 +27,12 @@ button{cursor:pointer}
 .field input,.field select{width:100%;height:42px;border:1px solid #dce2eb;border-radius:8px;padding:0 10px;background:white;min-width:0}
 .btn{height:42px;border:0;border-radius:8px;background:#2563eb;color:white;padding:0 20px;font-weight:bold}
 .btn.gray{background:#64748b}
+.quick-period{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.quick-period[hidden]{display:none}
+.quick-period .quick-label{font-size:12px;color:#64748b;margin-right:3px}
+.quick-period button{border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#243b60;padding:8px 16px;font-weight:700;font-size:13px}
+.quick-period button:hover,.quick-period button:focus-visible{background:#dbeafe;border-color:#2563eb}
+.quick-period button.active{background:#2563eb;color:white;border-color:#2563eb}
 
 .nav{display:flex;gap:8px;overflow-x:auto;margin:16px 0}
 .nav button{border:0;background:#e5eaf2;color:#42516a;padding:12px 18px;border-radius:9px;white-space:nowrap}
@@ -157,6 +163,11 @@ td.name{text-align:left;font-weight:600}
  <div id="errorBox" class="error"></div>
 
  <div class="filter-box">
+  <div id="overviewQuickPeriod" class="quick-period">
+   <span class="quick-label">조회 기준</span>
+   <button type="button" id="quickMonth" onclick="setQuickPeriod('month')">이번달</button>
+   <button type="button" id="quickYear" onclick="setQuickPeriod('year')">올해</button>
+  </div>
   <div class="filter-grid">
    <div class="field">
     <label>시작 연도</label>
@@ -784,6 +795,7 @@ function initializeControls(){
     s.classList.toggle("active",s.id===btn.dataset.tab);
    });
 
+   document.getElementById("overviewQuickPeriod").hidden=btn.dataset.tab!=="overview";
    if(btn.dataset.tab==="overview")renderOverview();
    if(btn.dataset.tab==="salesperson")renderSalesperson();
    if(btn.dataset.tab==="period")renderPeriod();
@@ -823,6 +835,24 @@ function customerAutocomplete(){
  });
 }
 
+/* 종합 현황 빠른 기간 조회 */
+function setQuickPeriod(mode){
+ if(!salesData.length)return;
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1;
+ document.getElementById("startYear").value=year;
+ document.getElementById("endYear").value=year;
+ document.getElementById("startMonth").value=mode==="month"?month:1;
+ document.getElementById("endMonth").value=month;
+ applyFilters();
+}
+function updateQuickPeriod(){
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1;
+ const sameYear=+document.getElementById("startYear").value===year&&+document.getElementById("endYear").value===year;
+ const sm=+document.getElementById("startMonth").value,em=+document.getElementById("endMonth").value;
+ for(const [id,on] of [["quickMonth",sameYear&&sm===month&&em===month],["quickYear",sameYear&&sm===1&&em===month]]){
+  const el=document.getElementById(id);el.classList.toggle("active",on);el.setAttribute("aria-pressed",String(on));
+ }
+}
 /* 공통 기간 필터 */
 function applyFilters(){
  const sy=+document.getElementById("startYear").value;
@@ -838,6 +868,7 @@ function applyFilters(){
   return;
  }
 
+ updateQuickPeriod();
  const q=document.getElementById("customerSearch").value.trim();
  selectedCustomer=customerList.includes(q)?q:"";
 
@@ -1153,6 +1184,8 @@ function renderOverview(){
    data:monthIndexes.map(idx=>{
     return sum(overviewData.filter(d=>
      d.year===y&&
+     d.date.getMonth()+1>=startMonth&&
+     d.date.getMonth()+1<=endMonth&&
      (unit==="month"
       ?d.date.getMonth()===idx
       :Math.floor(d.date.getMonth()/3)===idx)
