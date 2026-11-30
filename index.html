@@ -562,14 +562,32 @@ function parseAmount(v){
 }
 
 /* 각 시트의 필요한 열만 호출. 새로고침마다 최신 거래처 정보 사용. */
+function parseCSV(text){
+ const rows=[];let row=[],field="",quoted=false;
+ text=text.replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++;}else quoted=false;}else field+=ch;}
+  else if(ch==='"'&&field==='')quoted=true;
+  else if(ch===','){row.push(field);field='';}
+  else if(ch==='\r'||ch==='\n'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field='';}
+  else field+=ch;
+ }
+ if(quoted)throw new Error('CSV 따옴표 형식 오류');
+ if(row.length||field){row.push(field);rows.push(row);}
+ return rows;
+}
 async function fetchSheet(gid,range){
- const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${gid}&range=${encodeURIComponent(range)}&headers=1`;
+ // CSV preserves mixed text/numeric cells (including opening balance and total labels).
+ const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}&range=${encodeURIComponent(range)}`;
  const response=await fetch(url,{cache:"no-store"});
  if(!response.ok)throw new Error("시트 호출 실패: "+gid);
  const raw=await response.text();
- const json=JSON.parse(raw.substring(raw.indexOf("{"),raw.lastIndexOf("}")+1));
- if(json.status==="error"||!json.table)throw new Error("시트 접근 권한 또는 데이터 형식 확인: "+gid);
- return json.table.rows.map(row=>(row.c||[]).map(cell=>cell?.f??cell?.v??""));
+ if(/^\s*</.test(raw))throw new Error("시트 접근 권한 확인: "+gid);
+ const rows=parseCSV(raw);
+ const expected=gid===CUSTOMER_GID?'거래처코드':'거래처코드';
+ if(String(rows[0]?.[0]??'').trim()!==expected)throw new Error("시트 헤더 확인: "+gid);
+ return rows.slice(1);
 }
 const codeKey=v=>{const t=String(v??"").trim();return /^\d{1,4}$/.test(t)?t.padStart(3,"0"):"";};
 const cleanName=v=>String(v??"").trim();
@@ -602,16 +620,18 @@ function buildData(salesRows,historyRows,customerRows){
   else customerMap[name]=info;
  }
  if(duplicateCodes.size)throw new Error("거래처매칭 탭에 중복 코드가 있습니다: "+[...duplicateCodes].join(", "));
- const unmatched=new Set(),invalid={past:0,current:0};
+ const unmatched=new Set(),invalid={past:0,current:0},invalidExamples=[];
  function ingest(rows,historical){
   const opening=new Map(),firstDate=new Map();
-  for(const r of rows){
+  for(const [index,r] of rows.entries()){
    const code=codeKey(r[0]),raw=cleanName(r[1]),tag=cleanName(r[2]).replace(/\s/g,"");
+   const reject=()=>{invalid[historical?"past":"current"]++;if(invalidExamples.length<10)invalidExamples.push(`${historical?"과거":"현재"} ${index+2}행: ${r.slice(0,3).join(" / ")}`);};
+   if(/^\[총계\]$/.test(raw.replace(/\s/g,"")))continue;
    // 거래처별 합계 및 전체 집계 행은 코드 검사 전에 제외한다.
    if(tag!=="[이월]"&&(/^\[.*\]$/.test(tag)||/합계|월계|누계|총계|거래처계/.test(tag)))continue;
    if(!code||!raw){
     if(tag==="[이월]")continue;
-    if(r.some(v=>String(v??"").trim()))invalid[historical?"past":"current"]++;
+    if(r.some(v=>String(v??"").trim()))reject();
     continue;
    }
    let info=byCode.get(code);
@@ -620,7 +640,7 @@ function buildData(salesRows,historyRows,customerRows){
    const common={code,customer:info.name,region:info.region,salesperson:info.salesperson,historical};
    if(tag==="[이월]"){opening.set(code,{...common,unpaid:parseAmount(r[5])});continue;}
    if(/^\[.*\]$/.test(tag)||/합계|월계|누계|총계/.test(tag))continue;
-   const date=readSalesDate(r[2],historical);if(!date){invalid[historical?"past":"current"]++;continue;}
+   const date=readSalesDate(r[2],historical);if(!date){reject();continue;}
    if(!firstDate.has(code)||date<firstDate.get(code))firstDate.set(code,date);
    const d={...common,date,month:dateKey(date),year:date.getFullYear(),sales:parseAmount(r[3]),collection:parseAmount(r[4]),unpaid:parseAmount(r[5]),order:detailData.length};
    detailData.push(d);
@@ -643,7 +663,7 @@ function buildData(salesRows,historyRows,customerRows){
  salesData=[...months.values()];
  customerList=Object.keys(customerMap).sort((a,b)=>a.localeCompare(b,"ko"));
  if(unmatched.size)warnings.push("미등록 거래처코드 "+unmatched.size+"건 (기타 분류)");
- if(invalid.past||invalid.current)warnings.push(`형식/연도 불일치 제외: 과거 ${invalid.past}행, 현재 ${invalid.current}행`);
+ if(invalid.past||invalid.current)warnings.push(`형식/연도 불일치 제외: 과거 ${invalid.past}행, 현재 ${invalid.current}행 / 확인 대상: ${invalidExamples.join("; ")}`);
 }
 async function loadData(){
  try{
